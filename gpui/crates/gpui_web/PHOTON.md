@@ -1,0 +1,13 @@
+# Photon's changes to gpui_web
+
+What [Photon](https://github.com/accreleus/photon) changed in this crate since
+`pierreaubert/sotf-3rdparties` at `233ef4e2dccd42e50ed1d5d63c729cbfe8506722`. Each row is one commit of
+this branch. The source has a `PHOTON` mark where a change added or altered lines; W1 only removes
+lines and has none. Drop a change once upstream carries it. `VENDORED.md` is upstream's own record
+against Zed.
+
+There is no W4: it was about the manifest of a copy outside this repository.
+
+| # | File | Change | Why |
+|---|---|---|---|
+| W1 | `src/events.rs`, `src/window.rs` | The `active_pointer` filters in `pointerup`/`pointermove` and the field are removed (byte-identical to Zed v1.25.2's `events.rs`) | `pointerdown` never set `active_pointer`, so every mouse-up was dropped and no click completed |

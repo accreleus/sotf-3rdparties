@@ -323,11 +323,6 @@ impl WebWindowInner {
         self.listen("pointerup", move |event: JsValue| {
             let event: web_sys::PointerEvent = event.unchecked_into();
             event.prevent_default();
-            if this.active_pointer.get() != Some(event.pointer_id()) {
-                return;
-            }
-            this.active_pointer.set(None);
-            this.canvas.release_pointer_capture(event.pointer_id()).ok();
 
             let position = pointer_position_in_element(&event);
 
@@ -566,13 +561,6 @@ impl WebWindowInner {
         self.listen("pointermove", move |event: JsValue| {
             let event: web_sys::PointerEvent = event.unchecked_into();
             event.prevent_default();
-            if this
-                .active_pointer
-                .get()
-                .is_some_and(|id| id != event.pointer_id())
-            {
-                return;
-            }
 
             let position = pointer_position_in_element(&event);
 
