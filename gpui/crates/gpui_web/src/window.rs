@@ -37,6 +37,8 @@ pub(crate) struct WebWindowCallbacks {
 
 pub(crate) struct WebWindowMutableState {
     pub(crate) renderer: WgpuRenderer,
+    /// PHOTON: whether the surface is in its transparent alpha mode.
+    pub(crate) renderer_transparent: bool,
     pub(crate) bounds: Bounds<Pixels>,
     pub(crate) scale_factor: f32,
     pub(crate) max_texture_dimension: u32,
@@ -189,6 +191,7 @@ impl WebWindow {
 
         let mutable_state = WebWindowMutableState {
             renderer,
+            renderer_transparent: false,
             bounds: initial_bounds,
             scale_factor: dpr,
             max_texture_dimension,
@@ -901,7 +904,12 @@ impl PlatformWindow for WebWindow {
     }
 
     fn background_appearance(&self) -> WindowBackgroundAppearance {
-        WindowBackgroundAppearance::Opaque
+        // PHOTON: report what was set (upstream always answered Opaque).
+        if self.inner.state.borrow().renderer_transparent {
+            WindowBackgroundAppearance::Transparent
+        } else {
+            WindowBackgroundAppearance::Opaque
+        }
     }
 
     fn set_title(&mut self, title: &str) {
@@ -911,7 +919,17 @@ impl PlatformWindow for WebWindow {
         }
     }
 
-    fn set_background_appearance(&self, _background: WindowBackgroundAppearance) {}
+    // PHOTON: upstream ignored this, so the canvas was always opaque and nothing in the page
+    // below it (a <video>) could show through. Switch the surface to premultiplied alpha and clear
+    // to transparent, as the native wgpu backends do.
+    fn set_background_appearance(&self, background: WindowBackgroundAppearance) {
+        let transparent = background != WindowBackgroundAppearance::Opaque;
+        let mut state = self.inner.state.borrow_mut();
+        if state.renderer_transparent != transparent {
+            state.renderer_transparent = transparent;
+            state.renderer.update_transparency(transparent);
+        }
+    }
 
     fn minimize(&self) {
         log::warn!("WebWindow::minimize is not supported in the browser");

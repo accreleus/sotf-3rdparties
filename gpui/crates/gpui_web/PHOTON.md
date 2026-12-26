@@ -11,3 +11,4 @@ There is no W4: it was about the manifest of a copy outside this repository.
 | # | File | Change | Why |
 |---|---|---|---|
 | W1 | `src/events.rs`, `src/window.rs` | The `active_pointer` filters in `pointerup`/`pointermove` and the field are removed (byte-identical to Zed v1.25.2's `events.rs`) | `pointerdown` never set `active_pointer`, so every mouse-up was dropped and no click completed |
+| W2 | `src/window.rs` | `set_background_appearance` switches the renderer's transparency; `background_appearance` reports it | It was a no-op, so the canvas was always opaque and the session's `<video>` under it could not show through |
