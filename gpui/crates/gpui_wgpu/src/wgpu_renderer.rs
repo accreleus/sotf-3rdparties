@@ -426,10 +426,18 @@ impl WgpuRenderer {
                 };
                 (
                     surface_format,
-                    pick_alpha_mode(&[
-                        wgpu::CompositeAlphaMode::PreMultiplied,
-                        wgpu::CompositeAlphaMode::Inherit,
-                    ])?,
+                    // PHOTON: wgpu's WebGPU backend reports only `Opaque` in the surface's
+                    // capabilities (wgpu/src/backend/webgpu.rs), though every WebGPU canvas takes
+                    // `premultiplied` and the backend's `configure` maps it. Asking for it anyway is
+                    // what lets a transparent window show the page below the canvas.
+                    if cfg!(target_family = "wasm") {
+                        wgpu::CompositeAlphaMode::PreMultiplied
+                    } else {
+                        pick_alpha_mode(&[
+                            wgpu::CompositeAlphaMode::PreMultiplied,
+                            wgpu::CompositeAlphaMode::Inherit,
+                        ])?
+                    },
                     pick_alpha_mode(&[
                         wgpu::CompositeAlphaMode::Opaque,
                         wgpu::CompositeAlphaMode::Inherit,
