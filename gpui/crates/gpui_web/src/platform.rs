@@ -333,6 +333,12 @@ impl Platform for WebPlatform {
                         "Browser graphics initialized successfully with {:?}",
                         context.backend()
                     );
+                    // PHOTON: tell the page which backend drew (`gpui:graphics-ready`).
+                    dispatch_page_event(
+                        &browser_window,
+                        "gpui:graphics-ready",
+                        &format!("{:?}", context.backend()),
+                    );
                     *wgpu_context.borrow_mut() = Some(context);
                     *prepared_window.borrow_mut() = Some(PreparedWebWindow { canvas, surface });
                     on_finish_launching();
@@ -815,7 +821,23 @@ fn cursor_restore_listeners(
     handles
 }
 
+/// PHOTON: a `CustomEvent` named `name` with `detail` on `document`, so the embedding page can
+/// follow graphics start-up (a page that falls back to another document when the canvas cannot
+/// draw).
+fn dispatch_page_event(browser_window: &web_sys::Window, name: &str, detail: &str) {
+    let Some(document) = browser_window.document() else {
+        return;
+    };
+    let init = web_sys::CustomEventInit::new();
+    init.set_detail(&JsValue::from_str(detail));
+    if let Ok(event) = web_sys::CustomEvent::new_with_event_init_dict(name, &init) {
+        document.dispatch_event(&event).ok();
+    }
+}
+
 fn show_graphics_unavailable_message(browser_window: &web_sys::Window, error: &anyhow::Error) {
+    // PHOTON: also tell the page (`gpui:graphics-unavailable`).
+    dispatch_page_event(browser_window, "gpui:graphics-unavailable", &format!("{error:#}"));
     let Some(document) = browser_window.document() else {
         return;
     };
