@@ -1,3 +1,4 @@
+use crate::a11y::Accessibility;
 use crate::composition::Composition;
 use crate::display::WebDisplay;
 use crate::events::{
@@ -134,6 +135,8 @@ pub(crate) struct WebWindowInner {
     /// field, and what kind): `note_input_owner`.
     pub(crate) window_id: WindowId,
     pub(crate) input_owner: Cell<Option<MirrorOwner<Option<FocusId>>>>,
+    /// PHOTON (A2): what a screen reader finds in the page (`a11y.rs`).
+    pub(crate) accessibility: Accessibility,
     /// Set while `show_virtual_keyboard` blur/focus-cycles the hidden input.
     /// The cycle is a keyboard-visibility hint, not a real activity change;
     /// letting the focus/blur listeners report it would re-enter GPUI
@@ -295,6 +298,7 @@ impl WebWindow {
             in_place_check_scheduled: Cell::new(false),
             window_id: handle.window_id(),
             input_owner: Cell::new(None),
+            accessibility: Accessibility::default(),
             suppress_focus_status_events: Cell::new(false),
             gesture_start_visual_viewport_height: Cell::new(0.0),
             touch_tap_candidate: Cell::new(None),
@@ -1291,6 +1295,16 @@ impl PlatformWindow for WebWindow {
     }
 
     fn update_ime_position(&self, _bounds: Bounds<Pixels>) {}
+
+    // PHOTON (A2)
+    fn a11y_init(&self, callbacks: gpui::A11yCallbacks) {
+        self.inner.accessibility_init(callbacks);
+    }
+
+    // PHOTON (A2)
+    fn a11y_tree_update(&self, tree_update: gpui::accesskit::TreeUpdate) {
+        self.inner.accessibility_update(tree_update);
+    }
 
     fn request_decorations(&self, _decorations: WindowDecorations) {}
 

@@ -215,6 +215,29 @@ impl ImeMirror {
         self.container.as_ref()
     }
 
+    /// PHOTON (A2): the elements' parent. What stands in it is heard as the elements are.
+    pub(crate) fn container(&self) -> &web_sys::HtmlElement {
+        &self.container
+    }
+
+    /// PHOTON (A2): what a screen reader calls the element in use: the name and the description
+    /// of the text field it stands for. Never anything of the field's text.
+    pub(crate) fn set_label(&self, name: &str, description: Option<&str>) {
+        let password = self.password.borrow();
+        let elements: [Option<&web_sys::Element>; 2] = [
+            Some(self.element.as_ref()),
+            password.as_ref().map(|password| password.as_ref()),
+        ];
+        for element in elements.into_iter().flatten() {
+            for (attribute, text) in [("aria-label", Some(name)), ("aria-description", description)] {
+                match text.filter(|text| !text.is_empty()) {
+                    Some(text) => element.set_attribute(attribute, text).ok(),
+                    None => element.remove_attribute(attribute).ok(),
+                };
+            }
+        }
+    }
+
     /// PHOTON (W7): the hidden style both elements have.
     fn hide(element: &web_sys::HtmlElement) {
         let style = element.style();
@@ -277,6 +300,12 @@ impl ImeMirror {
                         }
                         if let Some(hint) = self.element.get_attribute("enterkeyhint") {
                             password.set_attribute("enterkeyhint", &hint).ok();
+                        }
+                        // PHOTON (A2): and the field's name.
+                        for attribute in ["aria-label", "aria-description"] {
+                            if let Some(text) = self.element.get_attribute(attribute) {
+                                password.set_attribute(attribute, &text).ok();
+                            }
                         }
                         password.set_read_only(self.element.read_only());
                         Self::hide(&password);

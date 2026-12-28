@@ -6,6 +6,11 @@
 // Local patch (see VENDORED.md): default-lint noise under `-D warnings`; upstream code unchanged.
 #![allow(clippy::unnecessary_lazy_evaluations)]
 
+// PHOTON (A2): what a screen reader finds in the page. The rules are tested on the host.
+#[cfg(target_family = "wasm")]
+mod a11y;
+#[cfg(any(target_family = "wasm", test))]
+mod a11y_mirror;
 pub mod canvas_fallback;
 
 pub use canvas_fallback::CanvasFontFallback;
@@ -67,3 +72,7 @@ pub use platform::{WebPlatform, WebWindowError};
 pub use window::WebWindow;
 #[cfg(target_family = "wasm")]
 pub use window::set_secure_text_input_source;
+#[cfg(target_family = "wasm")]
+pub use a11y::{
+    AccessibilityWords, pause_accessibility, set_accessibility, set_accessibility_words,
+};
