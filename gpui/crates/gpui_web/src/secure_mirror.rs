@@ -16,7 +16,7 @@
 //! the field's text itself, the element is put in step again.
 //!
 //! These are the decisions, apart from the DOM: this module is plain `std`, so its tests run on
-//! the host (`scripts/check/check-photon-secure-fields.sh`). The edit the browser made in the
+//! the host (`scripts/check/check-photon-web-fork.sh`). The edit the browser made in the
 //! element (`element_edit`) is worked out here for both kinds of field, so that the tests
 //! follow whole sequences with the code that runs in the browser.
 
