@@ -82,6 +82,14 @@ pub(crate) fn is_shortcut(control: bool, platform: bool, alt: bool) -> bool {
     (control || platform) && !alt
 }
 
+/// Whether what the browser calls a key is the one character that it types: "a", "ö", "字". The
+/// other keys have a name of several ("Enter", "Dead", "F1"), so characters are counted, not
+/// bytes (PHOTON W8).
+pub(crate) fn key_is_a_character(key: &str) -> bool {
+    let mut characters = key.chars();
+    characters.next().is_some() && characters.next().is_none()
+}
+
 /// Whether an `input` or `beforeinput` event of this type is part of a composition.
 pub(crate) fn input_is_the_compositions(input_type: &str) -> bool {
     matches!(
@@ -96,7 +104,8 @@ pub(crate) fn input_is_the_compositions(input_type: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        Composition, input_is_the_compositions, is_shortcut, key_is_the_compositions, left_in_place,
+        Composition, input_is_the_compositions, is_shortcut, key_is_a_character,
+        key_is_the_compositions, left_in_place,
     };
 
     #[test]
@@ -236,5 +245,25 @@ mod tests {
         assert_eq!(composition, Composition::Idle);
         assert!(!dropped);
         assert!(composition.applies());
+    }
+
+    #[test]
+    fn a_key_that_types_is_one_character_of_any_alphabet() {
+        for key in [
+            "a", "Z", "7", "/", " ", "ö", "É", "ß", "ñ", "я", "字", "€", "😀",
+        ] {
+            assert!(key_is_a_character(key), "{key}");
+        }
+        for key in [
+            "",
+            "Enter",
+            "ArrowLeft",
+            "Dead",
+            "F1",
+            "Unidentified",
+            "Process",
+        ] {
+            assert!(!key_is_a_character(key), "{key}");
+        }
     }
 }

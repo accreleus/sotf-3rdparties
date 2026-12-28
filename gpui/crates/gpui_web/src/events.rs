@@ -1439,13 +1439,8 @@ fn compute_key_char(
         return Some(" ".to_string());
     }
 
-    let raw_key = event.key();
-
-    if raw_key.len() == 1 {
-        return Some(raw_key);
-    }
-
-    None
+    // PHOTON (W8): a character, however many bytes it has.
+    Some(event.key()).filter(|key| composition::key_is_a_character(key))
 }
 
 fn pointer_position_in_element(event: &web_sys::PointerEvent) -> Point<Pixels> {
